@@ -1,0 +1,47 @@
+name: Windows and iOS builds
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/platform-builds]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            target: windows
+          - os: macos-26
+            target: ios
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+      - run: flutter pub get
+      - if: runner.os == 'Windows'
+        run: |
+          flutter build windows --release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath hitokoma-windows.zip
+      - if: runner.os == 'macOS'
+        run: |
+          flutter build ios --release --no-codesign
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          ditto -c -k --keepParent Payload hitokoma-ios-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hitokoma-${{ matrix.target }}
+          path: |
+            hitokoma-windows.zip
+            hitokoma-ios-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
