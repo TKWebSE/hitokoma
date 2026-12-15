@@ -24,11 +24,20 @@ flutter devices
 flutter run -d windows
 ```
 
-Android・iOSは最後のコマンドで接続先のデバイスIDを指定します。WindowsはVisual StudioのC++デスクトップ開発環境とプラグイン用のシンボリックリンク作成権限、AndroidはAndroid SDK、iOSはmacOSとXcodeが必要です。アプリIDは開発用の jp.tkwebse.hitokoma です。配布署名は未設定です。
+Android・iOSは最後のコマンドで接続先のデバイスIDを指定します。WindowsはVisual Studio 2022のC++デスクトップ開発環境とプラグイン用のシンボリックリンク作成権限、AndroidはAndroid SDK、iOSはmacOSとXcodeが必要です。アプリIDは開発用の jp.tkwebse.hitokoma です。配布署名は未設定です。
+
+## ビルドと配布
+
+APK・IPA・Windows版ZIPは生成物なのでGit管理から除外します。
+
+- Android は `flutter build apk --release` で `build/app/outputs/flutter-apk/app-release.apk` を作成します。現在はテスト用の署名です。
+- Windows と iOS は GitHub Actions の「Windows and iOS builds」で「Run workflow」を選んで作成します。実行結果の Artifacts から7日間ダウンロードできます。
+- Windows はダウンロードしたアーカイブ内の `hitokoma-windows.zip` も展開し、DLL と data フォルダを同じ場所に置いたまま `hitokoma.exe` を起動します。通知登録が制限されている環境で起動直後に終了する場合は、同じフォルダの `start-without-notifications.cmd` を使ってください。通知の初期化を省き、画面で終了を確認できます。
+- iOS の `hitokoma-ios-unsigned.ipa` は未署名です。iPhone に直接インストールできません。実機で試すには Mac の Xcode で `ios/Runner.xcworkspace` を開き、署名用の Team とプロビジョニングを設定してビルドします。
 
 ## 検証状況
 
-タイマーの単体テストと画面操作テストを用意しています。ネイティブビルドと実機での通知は未検証です。
+タイマーの単体テストと画面操作テストを用意しています。実機での通知は未検証です。
 
 - Windows はプロセスが動いている間に終了を通知します。アプリを終了した場合は次回起動時に終了状態を表示します。
 - Android・iOS は開始時に通知許可を求め、計測中の終了通知を予約します。Android は正確な予約が許可されない場合、OSの省電力制御などにより通知が遅れることがあります。
