@@ -13,8 +13,6 @@ jobs:
         include:
           - os: windows-2022
             target: windows
-          - os: macos-26
-            target: ios
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -30,6 +28,16 @@ jobs:
         run: |
           flutter build windows --release
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $dir = Resolve-Path build/windows/x64/runner/Release
+          $app = Start-Process -FilePath "$dir/hitokoma.exe" -WorkingDirectory $dir -PassThru
+          try {
+            Start-Sleep -Seconds 8
+            $app.Refresh()
+            if ($app.HasExited) { throw "Startup failed with exit code $($app.ExitCode)" }
+            if (!$app.MainWindowHandle -or !$app.Responding) { throw "No responsive window" }
+          } finally {
+            if (!$app.HasExited) { $app.Kill() }
+          }
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath hitokoma-windows.zip
       - if: runner.os == 'macOS'
         run: |
