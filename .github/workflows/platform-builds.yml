@@ -13,6 +13,8 @@ jobs:
         include:
           - os: windows-2022
             target: windows
+          - os: macos-26
+            target: ios
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -29,6 +31,13 @@ jobs:
           flutter build windows --release
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $dir = Resolve-Path build/windows/x64/runner/Release
+          @'
+          @echo off
+          setlocal
+          set "HITOKOMA_NO_NOTIFICATIONS=1"
+          start "" "%~dp0hitokoma.exe"
+          '@ | Set-Content "$dir/start-without-notifications.cmd" -Encoding ascii
+          $env:HITOKOMA_NO_NOTIFICATIONS = '1'
           $app = Start-Process -FilePath "$dir/hitokoma.exe" -WorkingDirectory $dir -PassThru
           try {
             Start-Sleep -Seconds 8

@@ -11,6 +11,11 @@ class Alerts {
   Future<void> queue = Future.value();
 
   Future<void> init() async {
+    // Windows notification registration can fail outside Dart in locked-down environments.
+    if (Platform.isWindows &&
+        Platform.environment['HITOKOMA_NO_NOTIFICATIONS'] == '1') {
+      return;
+    }
     try {
       ready =
           await plugin.initialize(
