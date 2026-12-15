@@ -1,8 +1,6 @@
 name: Windows and iOS builds
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/platform-builds]
 permissions:
   contents: read
 jobs:
